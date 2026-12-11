@@ -1,0 +1,24 @@
+{
+  "name": "free-youtube-downloader",
+  "version": "1.0.0",
+  "description": "Browser extension for Chrome, Brave and Edge that downloads YouTube videos, audio and subtitles in every quality.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoE1N/Free-Youtube-Downloader-for-Chrome-Brave-Edge.git"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "package": "npm run build && cd dist && zip -qr ../free-youtube-downloader.zip ."
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.7",
+    "youtubei.js": "^18.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

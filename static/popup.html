@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Free YouTube Downloader</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="top">
+    <span class="brand"><span class="logo" aria-hidden="true"></span>YT Downloader</span>
+    <span id="account" class="chip" hidden></span>
+    <span class="spacer"></span>
+    <button id="refresh" class="iconBtn" title="Reload formats" aria-label="Reload formats"></button>
+    <button id="settingsBtn" class="iconBtn" title="Settings" aria-label="Settings"></button>
+  </header>
+
+  <div id="scroll" class="scroll">
+    <section id="settings" class="sheet" hidden>
+      <h3>Settings</h3>
+      <label class="field"><span>Save into folder</span><input id="setFolder" type="text" placeholder="YouTube" /></label>
+      <label class="field"><span>File name</span><input id="setTemplate" type="text" placeholder="{title} [{id}]" /></label>
+      <p class="hint">Placeholders: {title} {id} {author} {date}</p>
+      <label class="field"><span>Preferred codec</span>
+        <select id="setCodec">
+          <option value="compat">Most compatible (H.264 when available)</option>
+          <option value="efficient">Smallest files (AV1, then VP9)</option>
+        </select>
+      </label>
+      <label class="field"><span>Merged container</span>
+        <select id="setContainer">
+          <option value="auto">Auto (MP4, or WebM for VP9/AV1 + Opus)</option>
+          <option value="mp4">Always MP4</option>
+          <option value="mkv">Always MKV</option>
+          <option value="webm">Always WebM</option>
+        </select>
+      </label>
+      <label class="field"><span>Clients (order tried)</span><input id="setClients" type="text" /></label>
+      <p class="hint">WEB_CREATOR (signed in), IOS, MWEB, ANDROID_VR, TV, WEB_EMBEDDED, WEB</p>
+      <label class="check"><input id="setAccount" type="checkbox" /> Use my signed-in YouTube session</label>
+      <label class="check"><input id="setSaveAs" type="checkbox" /> Ask where to save each file</label>
+      <div class="actions"><button id="settingsCancel" class="btn">Cancel</button><button id="settingsSave" class="btn primary">Save</button></div>
+    </section>
+
+    <div id="status" class="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="statusText">Loading...</div>
+    </div>
+
+    <div id="content" hidden>
+      <div class="video">
+        <div class="thumbWrap"><img id="thumb" alt="" /><span id="duration" class="duration"></span></div>
+        <div class="meta">
+          <div id="title" class="title"></div>
+          <div id="sub" class="sub"></div>
+          <div id="badges" class="badges"></div>
+        </div>
+      </div>
+
+      <div id="notice" class="notice" hidden></div>
+
+      <div id="hero" class="hero"></div>
+
+      <nav class="tabs" role="tablist">
+        <button data-tab="video" class="active" role="tab">Video</button>
+        <button data-tab="audio" role="tab">Audio</button>
+        <button data-tab="subs" role="tab">Subtitles</button>
+        <button data-tab="more" role="tab">More</button>
+      </nav>
+
+      <section data-pane="video" class="pane">
+        <div class="toolbar">
+          <label id="audioLangWrap" class="inline" hidden><span>Audio</span><select id="audioLang"></select></label>
+          <span class="spacer"></span>
+          <label class="switch"><input id="videoOnly" type="checkbox" /><span>Video only</span></label>
+        </div>
+        <ul id="videoList" class="rows"></ul>
+      </section>
+
+      <section data-pane="audio" class="pane" hidden>
+        <ul id="audioList" class="rows"></ul>
+      </section>
+
+      <section data-pane="subs" class="pane" hidden>
+        <div id="subsEmpty" class="empty" hidden>This video has no subtitles.</div>
+        <div id="subsForm" class="form">
+          <label class="field"><span>Track</span><select id="subTrack"></select></label>
+          <label class="field"><span>Translate to</span><select id="subTlang"></select></label>
+          <label class="field"><span>Format</span>
+            <select id="subFormat">
+              <option value="srt">SRT</option>
+              <option value="vtt">WebVTT</option>
+              <option value="txt">Plain text transcript</option>
+              <option value="json3">JSON cues</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button id="subAll" class="btn">All tracks</button>
+            <button id="subDownload" class="btn primary">Download subtitles</button>
+          </div>
+        </div>
+      </section>
+
+      <section data-pane="more" class="pane" hidden>
+        <ul class="rows">
+          <li class="row"><div class="rowMain"><b>Thumbnail</b><span class="sub">Best available resolution (JPG)</span></div><button id="dlThumb" class="btn">Save</button></li>
+          <li class="row"><div class="rowMain"><b>Description</b><span class="sub">Title, link and description (.txt)</span></div><button id="dlDesc" class="btn">Save</button></li>
+          <li class="row"><div class="rowMain"><b>Metadata</b><span class="sub">Everything known about the video (.json)</span></div><button id="dlMeta" class="btn">Save</button></li>
+          <li class="row"><div class="rowMain"><b>Stream URLs</b><span class="sub">Direct links for other tools, expire in hours (.json)</span></div><button id="dlUrls" class="btn">Save</button></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <footer id="dock" class="dock" hidden>
+    <button id="dockHead" class="dockHead" aria-expanded="false">
+      <span id="dockIcon" class="dockIcon"></span>
+      <span id="dockSummary" class="dockSummary"></span>
+      <span class="spacer"></span>
+      <span id="dockChevron" class="chevron"></span>
+    </button>
+    <div id="dockBar" class="bar"><div></div></div>
+    <div id="dockBody" class="dockBody" hidden>
+      <ul id="jobs" class="jobs"></ul>
+      <div class="dockFoot"><button id="clearJobs" class="link">Clear finished</button></div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
