@@ -24,7 +24,25 @@ No server, no account, no tracking: everything happens in your browser.
 
 ## Install
 
-The extension is not in a web store yet. Build it and load it unpacked:
+The extension is not in a web store yet. Install it in Developer mode, either from a ready-made
+release or by building it yourself.
+
+### Option 1: download a release (easiest)
+
+1. Download the latest `free-youtube-downloader-vX.Y.Z.zip` from the
+   [Releases page](https://github.com/MoE1N/Free-Youtube-Downloader-for-Chrome-Brave-Edge/releases/latest).
+2. Unzip it into a folder you will keep (the browser loads the extension from there, so don't
+   delete or move it afterwards).
+3. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`.
+4. Turn on **Developer mode** (top right in Chrome and Brave, left sidebar in Edge).
+5. Click **Load unpacked** and choose the unzipped folder (the one containing `manifest.json`).
+6. Open a YouTube video and click the extension icon. Pin it from the puzzle-piece menu for
+   quick access.
+
+To update, unzip the new release over the same folder and press the reload button on the
+extension card.
+
+### Option 2: build from source
 
 ```bash
 git clone https://github.com/MoE1N/Free-Youtube-Downloader-for-Chrome-Brave-Edge.git
@@ -33,19 +51,15 @@ npm install
 npm run build
 ```
 
-1. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`.
-2. Turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `dist` folder.
-4. Open a YouTube video and click the extension icon.
+Then follow steps 3 to 6 above, choosing the `dist` folder.
 
 For the best results, be signed in to YouTube (see [Limitations](#limitations)).
-
-`npm run package` builds a zip of `dist/` for sharing or store submission.
 
 ## Development
 
 - `npm run watch` rebuilds on every change. Press the reload button on the extension card after
   a rebuild.
+- `npm run package` builds a zip of `dist/` locally.
 - To open the UI in a full tab for debugging:
   `chrome-extension://<extension id>/popup.html?tab=<YouTube tab id>`.
 
@@ -117,6 +131,20 @@ popup ──▶ content script (extractor.js, runs inside the youtube.com tab)
 - Purchased movies and other DRM-protected content cannot be downloaded.
 - Large files are written to the browser's private storage before being saved, so you need
   free disk space of roughly twice the video size while merging.
+
+## Releasing
+
+Releases are built by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
+Push a version tag and the workflow builds the extension, stamps the version into
+`manifest.json`, and attaches the zip to a new GitHub release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+You can also run the **Release** workflow by hand from the Actions tab and enter a version.
+Every push and pull request is built too, with the result kept as a workflow artifact.
 
 ## Contributing
 
